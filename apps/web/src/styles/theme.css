@@ -1,16 +1,16 @@
 @theme {
-  --color-bullish: #c7ff2e;
-  --color-bearish: #f76816;
-  /* --color-primary: hsl(var(--heroui-primary));
-  --color-primary-foreground: hsl(var(--heroui-primary-foreground));
-  --color-primary-50: hsl(var(--heroui-primary-50));
-  --color-primary-100: hsl(var(--heroui-primary-100));
-  --color-primary-200: hsl(var(--heroui-primary-200));
-  --color-primary-300: hsl(var(--heroui-primary-300));
-  --color-primary-400: hsl(var(--heroui-primary-400));
-  --color-primary-500: hsl(var(--heroui-primary-500));
-  --color-primary-600: hsl(var(--heroui-primary-600));
-  --color-primary-700: hsl(var(--heroui-primary-700));
-  --color-primary-800: hsl(var(--heroui-primary-800));
-  --color-primary-900: hsl(var(--heroui-primary-900)); */
+  --color-primary-50: #fff0fc;
+  --color-primary-100: #ffe0f8;
+  --color-primary-200: #ffb8ef;
+  --color-primary-300: #ff8ae6;
+  --color-primary-400: #ff52d9;
+  --color-primary-500: #ff1acd;
+  --color-primary-600: #e600b4;
+  --color-primary-700: #bd0094;
+  --color-primary-800: #8a006c;
+  --color-primary-900: #660050;
+  --color-primary: #ff75e1;
+  --color-primary-foreground: #8138f0;
+  --color-bullish: #00C853;
+  --color-bearish: #FF1744;
 }
