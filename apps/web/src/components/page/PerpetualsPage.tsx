@@ -949,20 +949,43 @@ function TickerItem({
       ? `${isPositive ? "+" : ""}${change.toFixed(2)}%`
       : "—";
 
+  // Mark price — sourced from the same universe snapshot
+  // `useAccountStateSubscription` writes from the `webData2` push, so
+  // the value re-renders in real time without a per-item subscription.
+  // The SDK's `UniverseSnapshot.market` type doesn't have a public
+  // `markPrice` member exposed in the d.ts we resolve at build time;
+  // the value lives there at runtime because Hyperliquid's assetCtx
+  // ships `markPx`. We read it via a defensive lookup so the build
+  // doesn't break if the SDK renames the field — falling back to `—`
+  // when absent. Tracked in PERP-P1-4: once the SDK formally exposes
+  // mark/oracle prices we should drop the cast and read directly.
+  const market = entry?.market as
+    | { markPrice?: number; markPx?: number; oraclePrice?: number }
+    | undefined;
+  const mark = market?.markPrice ?? market?.markPx ?? market?.oraclePrice;
+  const markStr =
+    typeof mark === "number"
+      ? mark.toLocaleString(undefined, {
+          minimumFractionDigits: mark < 10 ? 4 : 2,
+          maximumFractionDigits: mark < 10 ? 4 : 2,
+        })
+      : "—";
+
   return (
     <button
       type="button"
       onClick={onSelect}
       className="flex items-center cursor-pointer transition-colors"
       style={{
-        gap: 4,
-        padding: '2px 4px',
+        gap: 6,
+        padding: '2px 6px',
         borderRadius: 4,
         fontSize: 12,
         fontWeight: 500,
         color: '#b5b5b5',
         backgroundColor: isActive ? 'rgba(255,255,255,0.05)' : 'transparent',
         border: 'none',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
       <img
@@ -974,6 +997,11 @@ function TickerItem({
         }}
       />
       <span>{coin}</span>
+      {/* Mark price — HL-terminal style: monospace tabular-nums,
+          slightly dimmer than the symbol so it reads as a subtitle. */}
+      <span style={{ color: '#d4d4d8', fontFamily: 'ui-monospace, monospace' }}>
+        {markStr}
+      </span>
       <span style={{ color: isPositive ? '#C7FF2E' : '#F76816' }}>
         {changeStr}
       </span>
