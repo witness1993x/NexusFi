@@ -806,7 +806,14 @@ export default {
         "txSubmitted": "轉帳已提交，等待上鏈確認 · {{sig}}",
         "retry": "轉帳失敗，請重試",
         "confirmStatusError": "無法確認上鏈狀態 · {{reason}}"
+      },
+      "receive": {
+        "copied": "已複製",
+        "copyAddress": "複製地址"
       }
+    },
+    "layout": {
+      "totalBalanceWithSymbol": "{{symbol}} 總餘額："
     },
     "portfolio": {
       "title": "持倉",

@@ -1458,7 +1458,9 @@ function DexAccountMenuContent({
             </div>
             <div className="flex items-center gap-1.5 text-xs mt-2">
               <span className="text-zinc-500">
-                {nativeToken?.symbol ?? chainNamespace.toUpperCase()} 总余额：
+                {t("extend.layout.totalBalanceWithSymbol", {
+                  symbol: nativeToken?.symbol ?? chainNamespace.toUpperCase(),
+                })}
               </span>
               {nativeToken && <TokenIcon symbol={nativeToken.symbol} size={16} />}
               <span className="text-zinc-300 tabular-nums font-medium">

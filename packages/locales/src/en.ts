@@ -806,7 +806,14 @@ export default {
         "txSubmitted": "Transfer submitted, waiting for confirmation · {{sig}}",
         "retry": "Transfer failed, please retry",
         "confirmStatusError": "Unable to confirm on-chain status · {{reason}}"
+      },
+      "receive": {
+        "copied": "Copied",
+        "copyAddress": "Copy address"
       }
+    },
+    "layout": {
+      "totalBalanceWithSymbol": "{{symbol}} total balance:"
     },
     "portfolio": {
       "title": "Portfolio",
