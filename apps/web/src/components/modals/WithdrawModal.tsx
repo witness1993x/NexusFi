@@ -71,10 +71,13 @@ function shortSig(sig: string): string {
   return sig.length > 12 ? `${sig.slice(0, 8)}…${sig.slice(-4)}` : sig;
 }
 
+type TFn = (key: string, opts?: Record<string, unknown>) => string;
+
 async function watchTransferConfirmation(
   chain: Chain,
   signature: string,
   toast: ToastFn,
+  t: TFn,
 ): Promise<void> {
   const symbol = chainToTransferSymbol(chain);
   if (!symbol) return;
@@ -93,14 +96,16 @@ async function watchTransferConfirmation(
           toast({
             id: signature,
             type: "success",
-            message: `转账已上链 · ${shortSig(signature)}`,
+            message: t("extend.transfer.withdraw.txConfirmed", { sig: shortSig(signature) }),
             duration: 5_000,
           });
         } else {
           toast({
             id: signature,
             type: "error",
-            message: `转账失败 · ${lastResult.error ?? shortSig(signature)}`,
+            message: t("extend.transfer.withdraw.txFailed", {
+              reason: lastResult.error ?? shortSig(signature),
+            }),
             duration: 8_000,
           });
         }
@@ -109,11 +114,11 @@ async function watchTransferConfirmation(
     } catch (err) {
       consecutiveErrors += 1;
       if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
-        const msg = err instanceof Error ? err.message : "网络错误";
+        const msg = err instanceof Error ? err.message : t("extend.transfer.withdraw.networkError");
         toast({
           id: signature,
           type: "error",
-          message: `无法确认上链状态 · ${msg}`,
+          message: t("extend.transfer.withdraw.confirmStatusError", { reason: msg }),
           duration: 8_000,
         });
         return;
@@ -127,7 +132,7 @@ async function watchTransferConfirmation(
   toast({
     id: signature,
     type: "error",
-    message: `等待上链超时 · ${shortSig(signature)}，请稍后在区块浏览器查看`,
+    message: t("extend.transfer.withdraw.txTimeout", { sig: shortSig(signature) }),
     duration: 10_000,
   });
 }
@@ -148,15 +153,19 @@ function getNativeToken(chain: Chain): NativeToken | undefined {
   return { symbol, address, decimals };
 }
 
-/** Validate a wallet address for the given chain. Returns an error string or undefined. */
+/** Validate a wallet address for the given chain. Returns an i18n error key or undefined. */
 function validateAddress(chain: Chain, address: string): string | undefined {
   if (!address) return undefined;
   switch (chain) {
     case Chain.SOLANA:
-      return isValidWalletAddress(chain, address) ? undefined : "无效的 Solana 钱包地址";
+      return isValidWalletAddress(chain, address)
+        ? undefined
+        : "extend.transfer.withdraw.addressInvalidSol";
     case Chain.ETHEREUM:
     case Chain.BINANCE:
-      return /^0x[0-9a-fA-F]{40}$/.test(address) ? undefined : "无效的 EVM 钱包地址";
+      return /^0x[0-9a-fA-F]{40}$/.test(address)
+        ? undefined
+        : "extend.transfer.withdraw.addressInvalidEvm";
     default:
       return undefined;
   }
@@ -259,17 +268,18 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
   // -------------------------------------------------------------------------
   // Validation
   // -------------------------------------------------------------------------
-  const amountError = useMemo<string | undefined>(() => {
+  const amountErrorKey = useMemo<string | undefined>(() => {
     const amt = committedAmount.trim();
     if (!amt) return undefined;
-    if (!/^\d+(\.\d+)?$/.test(amt)) return "请输入有效的金额";
-    if (Number(amt) <= 0) return "金额必须大于 0";
+    if (!/^\d+(\.\d+)?$/.test(amt)) return "extend.transfer.withdraw.amountInvalid";
+    if (Number(amt) <= 0) return "extend.transfer.withdraw.amountPositive";
     const bal = nativeBalance?.amount;
-    if (bal && new BigNumber(amt).gt(new BigNumber(bal))) return "余额不足";
+    if (bal && new BigNumber(amt).gt(new BigNumber(bal)))
+      return "extend.transfer.withdraw.amountExceedsBalance";
     return undefined;
   }, [committedAmount, nativeBalance?.amount]);
 
-  const addressError = useMemo<string | undefined>(
+  const addressErrorKey = useMemo<string | undefined>(
     () => validateAddress(chain, addressValue),
     [chain, addressValue],
   );
@@ -278,9 +288,9 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
   // Amount in smallest units (for the mutation)
   // -------------------------------------------------------------------------
   const amountInDecimals = useMemo(() => {
-    if (!committedAmount || amountError || !nativeToken) return undefined;
+    if (!committedAmount || amountErrorKey || !nativeToken) return undefined;
     return new BigNumber(committedAmount).shiftedBy(nativeToken.decimals).toFixed(0);
-  }, [committedAmount, amountError, nativeToken]);
+  }, [committedAmount, amountErrorKey, nativeToken]);
 
   const usdValue = useMemo(() => {
     if (!committedAmount || !nativeBalance?.priceInUsd) return null;
@@ -354,7 +364,9 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
       // stacking new ones.
       toast({
         id: result.txSignature,
-        message: `转账已提交，等待上链确认 · ${shortSig(result.txSignature)}`,
+        message: t("extend.transfer.withdraw.txSubmitted", {
+          sig: shortSig(result.txSignature),
+        }),
         progress: true,
         duration: CONFIRMATION_TIMEOUT_MS[chain] ?? 120_000,
       });
@@ -367,7 +379,7 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
 
       // Fire-and-forget. Any unexpected throw in the watcher is logged
       // but must not break the broadcast flow.
-      void watchTransferConfirmation(chain, result.txSignature, toast).catch(
+      void watchTransferConfirmation(chain, result.txSignature, toast, t as TFn).catch(
         (err: unknown) => {
           // eslint-disable-next-line no-console
           console.error("[withdraw] confirmation watcher crashed", err);
@@ -381,7 +393,7 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
       } else if (err instanceof Error) {
         msg = err.message;
       } else {
-        msg = "转账失败，请重试";
+        msg = t("extend.transfer.withdraw.retry");
       }
       setTxError(msg);
       toast({
@@ -401,6 +413,7 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
     sendTx,
     toast,
     handleClose,
+    t,
   ]);
 
   // -------------------------------------------------------------------------
@@ -411,18 +424,18 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
   const submitDisabled =
     isExecuting ||
     !committedAmount ||
-    !!amountError ||
+    !!amountErrorKey ||
     !addressValue ||
-    !!addressError ||
+    !!addressErrorKey ||
     !amountInDecimals ||
     !walletInstance;
 
   const submitLabel = (() => {
-    if (isCreatingTx) return "构建交易中…";
-    if (isSending) return "广播交易中…";
-    if (!committedAmount) return "请输入金额";
-    if (!addressValue) return "请输入收款地址";
-    return "确认转账";
+    if (isCreatingTx) return t("extend.transfer.withdraw.submitting");
+    if (isSending) return t("extend.transfer.withdraw.broadcasting");
+    if (!committedAmount) return t("extend.transfer.withdraw.amountRequired");
+    if (!addressValue) return t("extend.transfer.withdraw.addressRequired");
+    return t("extend.transfer.withdraw.submit");
   })();
 
   const isSupportedChain = !!nativeToken;
@@ -459,7 +472,7 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
                   {t("extend.account.withdraw")}
                 </h3>
                 <p className="text-xs text-zinc-500 mt-0.5">
-                  发送 {chainName} 网络资产至钱包地址
+                  {t("extend.transfer.withdraw.send", { chain: chainName })}
                 </p>
               </div>
             </div>
@@ -476,16 +489,16 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
           <div className="px-5 pb-5 pt-2 flex flex-col gap-3">
             {!isSupportedChain ? (
               <div className="rounded-[10px] border border-amber-500/20 bg-amber-500/5 px-4 py-6 text-sm text-amber-300 text-center">
-                {chainName} 链转账即将支持，敬请期待
+                {t("extend.transfer.withdraw.comingSoon", { chain: chainName })}
               </div>
             ) : (
               <>
                 {/* Amount card */}
                 <div className="rounded-[12px] bg-[#0a0a0b] border border-[#27272a] px-3.5 py-3">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-zinc-500">发送数量</span>
+                    <span className="text-zinc-500">{t("extend.transfer.withdraw.amountLabel")}</span>
                     <span className="text-zinc-500">
-                      余额{" "}
+                      {t("extend.transfer.withdraw.balance")}{" "}
                       <span className="text-[#C7FF2E] tabular-nums">
                         {balanceDisplay} {nativeToken.symbol}
                       </span>
@@ -517,7 +530,7 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
                         disabled={!nativeBalance?.amount || nativeBalance.amount === "0" || isExecuting}
                         className="cursor-pointer px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wider text-zinc-300 bg-zinc-800/60 hover:bg-zinc-700/80 hover:text-[#C7FF2E] transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800/60 disabled:hover:text-zinc-300"
                       >
-                        半仓
+                        {t("extend.transfer.withdraw.half")}
                       </button>
                       <button
                         type="button"
@@ -525,7 +538,7 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
                         disabled={!nativeBalance?.amount || nativeBalance.amount === "0" || isExecuting}
                         className="cursor-pointer px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wider text-zinc-300 bg-zinc-800/60 hover:bg-zinc-700/80 hover:text-[#C7FF2E] transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800/60 disabled:hover:text-zinc-300"
                       >
-                        全部
+                        {t("extend.transfer.withdraw.max")}
                       </button>
                     </div>
                     <span className="text-[11px] text-zinc-500 tabular-nums">
@@ -534,21 +547,23 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
                   </div>
                 </div>
 
-                {amountError && (
-                  <p className="text-xs text-rose-400 -mt-1">{amountError}</p>
+                {amountErrorKey && (
+                  <p className="text-xs text-rose-400 -mt-1">{t(amountErrorKey)}</p>
                 )}
 
                 {/* Address card */}
                 <div className="rounded-[12px] bg-[#0a0a0b] border border-[#27272a] px-3.5 py-3">
                   <div className="flex items-center justify-between text-[11px] mb-1.5">
-                    <span className="text-zinc-500">{chainName} 钱包地址</span>
+                    <span className="text-zinc-500">
+                      {t("extend.transfer.withdraw.addressLabel", { chain: chainName })}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
                       value={addressValue}
                       onChange={(e) => handleAddressChange(e.target.value)}
-                      placeholder={`请输入 ${chainName} 收款地址`}
+                      placeholder={t("extend.transfer.withdraw.addressPlaceholder", { chain: chainName })}
                       disabled={isExecuting}
                       className={cn(
                         "flex-1 min-w-0 bg-transparent border-0 outline-none text-sm text-white placeholder:text-zinc-600",
@@ -566,7 +581,7 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
                           <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
                           <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                         </svg>
-                        粘贴
+                        {t("extend.transfer.withdraw.paste")}
                       </button>
                     )}
                     {addressValue && (
@@ -585,8 +600,8 @@ function Body({ isOpen, onOpenChange, onClose }: RenderAsyncModalProps) {
                   </div>
                 </div>
 
-                {addressError && (
-                  <p className="text-xs text-rose-400 -mt-1">{addressError}</p>
+                {addressErrorKey && (
+                  <p className="text-xs text-rose-400 -mt-1">{t(addressErrorKey)}</p>
                 )}
 
                 {createTxError && !txError && (

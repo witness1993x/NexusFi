@@ -777,6 +777,37 @@ export default {
         "missingOrderId": "取消訂單需要 orderId；僅憑 clientOrderId 取消尚未支援。"
       }
     },
+    "transfer": {
+      "withdraw": {
+        "title": "提現",
+        "send": "發送 {{chain}} 網路資產至錢包地址",
+        "comingSoon": "{{chain}} 鏈轉帳即將支援，敬請期待",
+        "amountLabel": "發送數量",
+        "balance": "餘額",
+        "addressLabel": "{{chain}} 錢包地址",
+        "addressPlaceholder": "請輸入 {{chain}} 收款地址",
+        "paste": "貼上",
+        "half": "半倉",
+        "max": "全部",
+        "submit": "確認轉帳",
+        "submitting": "建構交易中…",
+        "broadcasting": "廣播交易中…",
+        "txConfirmed": "轉帳已上鏈 · {{sig}}",
+        "txFailed": "轉帳失敗 · {{reason}}",
+        "txTimeout": "等待上鏈逾時 · {{sig}}，請稍後在區塊瀏覽器查看",
+        "networkError": "網路錯誤",
+        "amountRequired": "請輸入金額",
+        "addressRequired": "請輸入收款地址",
+        "amountInvalid": "請輸入有效的金額",
+        "amountPositive": "金額必須大於 0",
+        "amountExceedsBalance": "餘額不足",
+        "addressInvalidSol": "無效的 Solana 錢包地址",
+        "addressInvalidEvm": "無效的 EVM 錢包地址",
+        "txSubmitted": "轉帳已提交，等待上鏈確認 · {{sig}}",
+        "retry": "轉帳失敗，請重試",
+        "confirmStatusError": "無法確認上鏈狀態 · {{reason}}"
+      }
+    },
     "portfolio": {
       "title": "持倉",
       "totalBalance": "總餘額",
