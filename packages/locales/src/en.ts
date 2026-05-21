@@ -856,6 +856,40 @@ export default {
       "qty": "Qty",
       "total": "Total",
       "time": "Time"
+    },
+    "stocks": {
+      "title": "Stocks",
+      "comingSoon": "Coming Soon",
+      "notifyMe": "Notify Me",
+      "spot": {
+        "title": "Spot",
+        "buy": "Buy",
+        "sell": "Sell",
+        "connect": "Connect Wallet",
+        "geoblocked": "Onchain stocks are unavailable in your region.",
+        "insufficientBalance": "Insufficient balance"
+      },
+      "perp": {
+        "title": "Perp",
+        "long": "Long",
+        "short": "Short",
+        "leverage": "Leverage",
+        "cross": "Cross",
+        "isolated": "Isolated",
+        "takeProfit": "Take Profit",
+        "stopLoss": "Stop Loss",
+        "approveAgent": "Approve Agent Wallet",
+        "approveBuilderFee": "Approve Builder Fee"
+      },
+      "combo": {
+        "spotTab": "Spot",
+        "perpTab": "Perp"
+      },
+      "riskDisclosure": "xStocks / Hyperliquid HIP-3 — synthetic exposure. Not available in US/UK/CA/AU.",
+      "markets": {
+        "title": "Stocks (Beta)",
+        "empty": "No stocks available right now."
+      }
     }
   }
 } as const;

@@ -856,6 +856,40 @@ export default {
       "qty": "數量",
       "total": "金額",
       "time": "時間"
+    },
+    "stocks": {
+      "title": "股票",
+      "comingSoon": "即將推出",
+      "notifyMe": "通知我",
+      "spot": {
+        "title": "現貨",
+        "buy": "買入",
+        "sell": "賣出",
+        "connect": "連接錢包",
+        "geoblocked": "您所在地區暫不支援鏈上股票。",
+        "insufficientBalance": "餘額不足"
+      },
+      "perp": {
+        "title": "永續",
+        "long": "做多",
+        "short": "做空",
+        "leverage": "槓桿",
+        "cross": "全倉",
+        "isolated": "逐倉",
+        "takeProfit": "止盈",
+        "stopLoss": "止損",
+        "approveAgent": "授權代理錢包",
+        "approveBuilderFee": "授權 Builder 手續費"
+      },
+      "combo": {
+        "spotTab": "現貨",
+        "perpTab": "永續"
+      },
+      "riskDisclosure": "xStocks / Hyperliquid HIP-3 — 合成敞口，美/英/加/澳地區無法使用。",
+      "markets": {
+        "title": "股票（Beta）",
+        "empty": "目前暫無可交易股票。"
+      }
     }
   }
 } as const;
