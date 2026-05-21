@@ -897,10 +897,134 @@ function TickerItem({
   );
 }
 
+/**
+ * Loading skeleton + retry fallback for the TradingView chart.
+ *
+ * Why this exists:
+ *   TradingView's widget renders a default OHLC header (`O∅ H∅ L∅`) the
+ *   moment the iframe mounts, BEFORE our datafeed has resolved its first
+ *   bar fetch. On mobile that placeholder leaks for ~1-2s and looks
+ *   broken. We overlay this absolutely-positioned skeleton on top of
+ *   the chart container until `onChartReady` fires; after a 1.5s grace
+ *   period without ready we flip to a `Retry` affordance so a slow
+ *   network or transient WS hiccup doesn't strand the user on a static
+ *   loader.
+ *
+ * Style: Hyperliquid terminal — slim pulsing rows, tabular nums, dark
+ * contrast. No spinners (TradingView's own primary-green spinner shows
+ * underneath when ready).
+ */
+function ChartSkeleton() {
+  return (
+    <div
+      className="absolute inset-0 z-10 flex flex-col"
+      style={{
+        backgroundColor: '#000000',
+        pointerEvents: 'none',
+      }}
+    >
+      {/* Faux OHLC header bar — masks TradingView's `O∅ H∅ L∅` placeholder */}
+      <div
+        className="flex items-center gap-3"
+        style={{ height: 32, padding: '0 12px', borderBottom: '1px solid rgba(39,39,42,0.6)' }}
+      >
+        {['O', 'H', 'L', 'C'].map((label) => (
+          <div key={label} className="flex items-center" style={{ gap: 4 }}>
+            <span style={{ fontSize: 11, color: '#6b6b6b', fontFamily: 'ui-monospace, monospace' }}>{label}</span>
+            <div
+              className="perp-skeleton-pulse"
+              style={{ width: 44, height: 10, borderRadius: 2, backgroundColor: '#1a1a1a' }}
+            />
+          </div>
+        ))}
+      </div>
+      {/* Faux candle grid */}
+      <div className="flex-1 relative overflow-hidden" style={{ padding: 16 }}>
+        <div className="flex items-end h-full" style={{ gap: 4 }}>
+          {Array.from({ length: 32 }).map((_, i) => (
+            <div
+              key={i}
+              className="perp-skeleton-pulse"
+              style={{
+                width: 6,
+                height: `${20 + ((i * 37) % 60)}%`,
+                backgroundColor: '#141416',
+                borderRadius: 1,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+      <style>{`
+        @keyframes perpSkeletonPulse {
+          0%, 100% { opacity: 0.55; }
+          50%      { opacity: 1; }
+        }
+        .perp-skeleton-pulse {
+          animation: perpSkeletonPulse 1.4s ease-in-out infinite;
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function ChartFallback({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div
+      className="absolute inset-0 z-20 flex flex-col items-center justify-center"
+      style={{ backgroundColor: '#000000' }}
+    >
+      <div style={{ fontSize: 13, color: '#b5b5b5', marginBottom: 12, fontFamily: 'ui-monospace, monospace' }}>
+        Chart unavailable
+      </div>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="cursor-pointer transition-colors"
+        style={{
+          padding: '6px 18px',
+          fontSize: 12,
+          fontWeight: 600,
+          color: '#000000',
+          backgroundColor: '#C7FF2E',
+          borderRadius: 4,
+          border: 'none',
+          letterSpacing: 0.4,
+        }}
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
 const PerpetualsChart = memo(function PerpetualsChart({ symbol }: { symbol: string }) {
   const { t, i18n } = useTranslation();
   const chartRef = useRef<TvChartInstance>(null);
   const [chartReady, setChartReady] = useState(false);
+  // `retryNonce` remounts the TvChart subtree on Retry click. We can't
+  // call `chartRef.current?.refresh()` here because the chart isn't
+  // exposing a public re-init API — keying the iframe is the safest
+  // way to force a clean reload without poking TradingView internals.
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [showFallback, setShowFallback] = useState(false);
+
+  // 1.5s grace period. If `onChartReady` hasn't fired by then we flip to
+  // the Retry fallback so the user isn't stuck on a static skeleton.
+  useEffect(() => {
+    if (chartReady) {
+      setShowFallback(false);
+      return;
+    }
+    const t = setTimeout(() => setShowFallback(true), 1500);
+    return () => clearTimeout(t);
+  }, [chartReady, retryNonce]);
+
+  const handleRetry = useCallback(() => {
+    setChartReady(false);
+    setShowFallback(false);
+    setRetryNonce((n) => n + 1);
+  }, []);
 
   const config = useMemo<TvChartProps["config"]>(
     () => ({
@@ -954,13 +1078,19 @@ const PerpetualsChart = memo(function PerpetualsChart({ symbol }: { symbol: stri
   }, []);
 
   return (
-    <div className="flex-1 w-full min-h-0 flex flex-col">
+    <div className="flex-1 w-full min-h-0 flex flex-col relative">
       <TvChart
+        key={retryNonce}
         ref={chartRef}
         config={config}
         onChartReady={handleChartReady}
         showToolbar={false}
       />
+      {/* Skeleton overlays the chart until `onChartReady` fires; this
+          hides TradingView's default `O∅ H∅ L∅` header that flashes
+          before our datafeed resolves. */}
+      {!chartReady && !showFallback && <ChartSkeleton />}
+      {!chartReady && showFallback && <ChartFallback onRetry={handleRetry} />}
     </div>
   );
 });
