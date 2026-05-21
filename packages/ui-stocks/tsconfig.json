@@ -1,0 +1,76 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": false,
+    "outDir": "dist",
+    "declaration": true,
+    "types": ["node", "react", "react-dom"],
+    "baseUrl": ".",
+    "paths": {
+      "@liberfi/core": [
+        "../core/src"
+      ],
+      "@liberfi/locales": [
+        "../locales/src"
+      ],
+      "@liberfi/react-backend": [
+        "../react-backend/src"
+      ],
+      "@liberfi/react-dex": [
+        "../react-dex/src"
+      ],
+      "@liberfi/ui-base": [
+        "../ui-base/src"
+      ],
+      "@liberfi/ui-dex": [
+        "../ui-dex/src"
+      ],
+      "@liberfi/core/*": [
+        "../core/src/*"
+      ],
+      "@liberfi/locales/*": [
+        "../locales/src/*"
+      ],
+      "@liberfi/react-backend/*": [
+        "../react-backend/src/*"
+      ],
+      "@liberfi/react-dex/*": [
+        "../react-dex/src/*"
+      ],
+      "@liberfi/ui-base/*": [
+        "../ui-base/src/*"
+      ],
+      "@liberfi/ui-dex/*": [
+        "../ui-dex/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
+    "stories/**/*.ts",
+    "stories/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}
