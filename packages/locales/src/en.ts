@@ -216,7 +216,19 @@ export default {
         "custom_rpc_placeholder": "https://xxx...x.com",
         "custom_rpc_error": "Invalid RPC URL",
         "custom_buy_amount": "Custom Buy Amount",
-        "custom_sell_amount": "Custom Sell Amount"
+        "custom_sell_amount": "Custom Sell Amount",
+        "priority_low": "Low",
+        "priority_normal": "Normal",
+        "priority_high": "High",
+        "mev_protection": "MEV Protection",
+        "mev_protection_explained": "Route through Jito relay to reduce front-running",
+        "advanced": "Advanced",
+        "custom_amount": "Custom",
+        "saved": "Changes are saved automatically",
+        "reset": "Reset to defaults",
+        "slip_short": "Slip",
+        "fee_short": "Fee",
+        "tip_short": "Tip"
       },
       "titles": {
         "transactions": "Transactions",

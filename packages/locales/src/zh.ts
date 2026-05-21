@@ -216,7 +216,19 @@ export default {
         "custom_rpc_placeholder": "https://xxx...x.com",
         "custom_rpc_error": "無效的RPC URL",
         "custom_buy_amount": "自訂買入數量",
-        "custom_sell_amount": "自訂賣出數量"
+        "custom_sell_amount": "自訂賣出數量",
+        "priority_low": "低",
+        "priority_normal": "標準",
+        "priority_high": "高",
+        "mev_protection": "MEV 防護",
+        "mev_protection_explained": "透過 Jito 中繼路由以降低被搶跑的風險",
+        "advanced": "進階設定",
+        "custom_amount": "自訂",
+        "saved": "變更已自動儲存",
+        "reset": "回復預設值",
+        "slip_short": "滑點",
+        "fee_short": "費",
+        "tip_short": "賄"
       },
       "titles": {
         "transactions": "交易",
