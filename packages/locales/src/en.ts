@@ -75,6 +75,7 @@ export default {
       "save": "Save",
       "submit": "Submit",
       "signin": "Sign in",
+      "continueBrowsing": "Continue browsing",
       "unauthenticated": "Please sign in to connect your wallet",
       "show_more": "More",
       "show_less": "Less",
@@ -776,6 +777,47 @@ export default {
         "cancelFailed": "Failed to cancel order: {{reason}}",
         "missingOrderId": "Cancel requires an orderId; clientOrderId-only cancellation is not supported."
       }
+    },
+    "transfer": {
+      "withdraw": {
+        "title": "Withdraw",
+        "send": "Send {{chain}} assets to a wallet address",
+        "comingSoon": "{{chain}} transfer coming soon",
+        "amountLabel": "Amount",
+        "balance": "Balance",
+        "addressLabel": "{{chain}} wallet address",
+        "addressPlaceholder": "Enter {{chain}} recipient address",
+        "paste": "Paste",
+        "half": "Half",
+        "max": "Max",
+        "submit": "Confirm Transfer",
+        "submitting": "Building transaction…",
+        "broadcasting": "Broadcasting…",
+        "txConfirmed": "Transfer confirmed · {{sig}}",
+        "txFailed": "Transfer failed · {{reason}}",
+        "txTimeout": "Confirmation timeout · {{sig}}, please check the explorer later",
+        "networkError": "Network error",
+        "amountRequired": "Enter amount",
+        "addressRequired": "Enter recipient address",
+        "amountInvalid": "Invalid amount",
+        "amountPositive": "Amount must be greater than 0",
+        "amountExceedsBalance": "Insufficient balance",
+        "addressInvalidSol": "Invalid Solana wallet address",
+        "addressInvalidEvm": "Invalid EVM wallet address",
+        "txSubmitted": "Transfer submitted, waiting for confirmation · {{sig}}",
+        "retry": "Transfer failed, please retry",
+        "confirmStatusError": "Unable to confirm on-chain status · {{reason}}"
+      },
+      "receive": {
+        "copied": "Copied",
+        "copyAddress": "Copy address"
+      }
+    },
+    "layout": {
+      "totalBalanceWithSymbol": "{{symbol}} total balance:",
+      "aiAgentOpen": "Open AI agent",
+      "aiAgentClose": "Close AI agent",
+      "aiAgentTitle": "AI Copilot"
     },
     "portfolio": {
       "title": "Portfolio",

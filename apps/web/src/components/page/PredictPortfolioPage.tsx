@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@liberfi.io/i18n";
@@ -54,24 +55,94 @@ type PortfolioTab = "positions" | "orders" | "history";
 export function PredictPortfolioPage() {
   const { status: authStatus, signIn } = useAuth();
 
-  const signInRef = useRef(signIn);
-  signInRef.current = signIn;
-  const didTriggerSignIn = useRef(false);
-  useEffect(() => {
-    if (authStatus === "unauthenticated" && !didTriggerSignIn.current) {
-      didTriggerSignIn.current = true;
-      queueMicrotask(() => signInRef.current());
-    }
-  }, [authStatus]);
-
   return (
     <div className="bg-zinc-950/50 sm:h-[calc(100vh-var(--header-height))] sm:min-h-0 sm:overflow-hidden">
       <div className="mx-auto h-full max-w-[1200px] px-4 pt-6 sm:flex sm:flex-col sm:px-6 sm:pt-8 lg:px-8">
-        {authStatus === "authenticated" ? <PortfolioContent /> : <PortfolioSkeleton />}
+        {authStatus === "authenticated" ? (
+          <PortfolioContent />
+        ) : authStatus === "unauthenticated" ? (
+          <PortfolioSignedOutCta onSignIn={signIn} />
+        ) : (
+          <PortfolioSkeleton />
+        )}
       </div>
       <PredictTradeModal />
       <PredictSellModal />
       <PredictRedeemModal />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Signed-out empty state — a calm, focused CTA instead of slamming a wallet
+// modal on top of a skeleton the user can't read. The "Continue browsing"
+// escape hatch links back to the public Predict markets index.
+// ---------------------------------------------------------------------------
+function PortfolioSignedOutCta({ onSignIn }: { onSignIn: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
+      <div className="relative">
+        {/* Soft halo behind the icon */}
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 rounded-full blur-2xl"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(199,255,46,0.18) 0%, rgba(199,255,46,0) 70%)",
+            transform: "scale(2.4)",
+          }}
+        />
+        <div
+          className="flex h-16 w-16 items-center justify-center rounded-2xl"
+          style={{
+            border: "1px solid rgba(199,255,46,0.25)",
+            background: "rgba(24,24,27,0.6)",
+            boxShadow: "0 0 0 1px rgba(0,0,0,0.4) inset",
+          }}
+        >
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#C7FF2E"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="6" width="18" height="13" rx="3" />
+            <path d="M3 10h18" />
+            <circle cx="16" cy="14.5" r="1.25" fill="#C7FF2E" stroke="none" />
+          </svg>
+        </div>
+      </div>
+      <h2 className="mt-6 text-lg font-semibold tracking-tight text-white">
+        {t("extend.portfolio.signInPrompt")}
+      </h2>
+      <p className="mt-2 max-w-sm text-sm text-zinc-500">
+        {t("extend.portfolio.totalNetWorth")} · {t("extend.portfolio.positions")} ·{" "}
+        {t("extend.portfolio.tradeHistory")}
+      </p>
+      <div className="mt-7 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onSignIn}
+          className={cn(
+            "h-10 cursor-pointer rounded-full px-6 text-sm font-semibold text-black",
+            "bg-[#C7FF2E] hover:bg-[#b6ed1c] active:bg-[#a6d913]",
+            "transition-colors shadow-[0_8px_24px_-12px_rgba(199,255,46,0.6)]",
+          )}
+        >
+          {t("extend.common.signin")}
+        </button>
+        <Link
+          href="/predict"
+          className="h-10 inline-flex items-center text-sm font-medium text-zinc-400 underline-offset-4 hover:text-white hover:underline transition-colors"
+        >
+          {t("extend.common.continueBrowsing")}
+        </Link>
+      </div>
     </div>
   );
 }

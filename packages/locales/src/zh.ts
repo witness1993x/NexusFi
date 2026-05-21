@@ -75,6 +75,7 @@ export default {
       "save": "儲存",
       "submit": "提交",
       "signin": "登入",
+      "continueBrowsing": "繼續瀏覽",
       "unauthenticated": "請登入以連接您的錢包",
       "show_more": "更多",
       "show_less": "更少",
@@ -776,6 +777,47 @@ export default {
         "cancelFailed": "取消訂單失敗：{{reason}}",
         "missingOrderId": "取消訂單需要 orderId；僅憑 clientOrderId 取消尚未支援。"
       }
+    },
+    "transfer": {
+      "withdraw": {
+        "title": "提現",
+        "send": "發送 {{chain}} 網路資產至錢包地址",
+        "comingSoon": "{{chain}} 鏈轉帳即將支援，敬請期待",
+        "amountLabel": "發送數量",
+        "balance": "餘額",
+        "addressLabel": "{{chain}} 錢包地址",
+        "addressPlaceholder": "請輸入 {{chain}} 收款地址",
+        "paste": "貼上",
+        "half": "半倉",
+        "max": "全部",
+        "submit": "確認轉帳",
+        "submitting": "建構交易中…",
+        "broadcasting": "廣播交易中…",
+        "txConfirmed": "轉帳已上鏈 · {{sig}}",
+        "txFailed": "轉帳失敗 · {{reason}}",
+        "txTimeout": "等待上鏈逾時 · {{sig}}，請稍後在區塊瀏覽器查看",
+        "networkError": "網路錯誤",
+        "amountRequired": "請輸入金額",
+        "addressRequired": "請輸入收款地址",
+        "amountInvalid": "請輸入有效的金額",
+        "amountPositive": "金額必須大於 0",
+        "amountExceedsBalance": "餘額不足",
+        "addressInvalidSol": "無效的 Solana 錢包地址",
+        "addressInvalidEvm": "無效的 EVM 錢包地址",
+        "txSubmitted": "轉帳已提交，等待上鏈確認 · {{sig}}",
+        "retry": "轉帳失敗，請重試",
+        "confirmStatusError": "無法確認上鏈狀態 · {{reason}}"
+      },
+      "receive": {
+        "copied": "已複製",
+        "copyAddress": "複製地址"
+      }
+    },
+    "layout": {
+      "totalBalanceWithSymbol": "{{symbol}} 總餘額：",
+      "aiAgentOpen": "開啟 AI 助手",
+      "aiAgentClose": "關閉 AI 助手",
+      "aiAgentTitle": "AI 助手"
     },
     "portfolio": {
       "title": "持倉",
