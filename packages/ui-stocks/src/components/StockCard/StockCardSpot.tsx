@@ -42,6 +42,8 @@ export interface StockCardSpotProps
   status?: StockCardStatus;
   /** Stub: pretend wallet is connected (for stories). */
   isConnected?: boolean;
+  /** Stub: pretend wallet balance for insufficient-balance demo (USDC ui-amount). */
+  mockBalance?: number;
 }
 
 export function StockCardSpot({
@@ -55,10 +57,12 @@ export function StockCardSpot({
   affiliateBuilderCode,
   status: forcedStatus,
   isConnected = false,
+  mockBalance,
   "aria-label": ariaLabel,
   onConnect,
   onTradeIntent,
   onGeoblocked,
+  onInsufficientBalance,
 }: StockCardSpotProps) {
   const [side, setSide] = useState<Side>("buy");
   const [amount, setAmount] = useState("");
@@ -89,6 +93,17 @@ export function StockCardSpot({
   }, [onConnect]);
 
   const handleSubmit = useCallback(() => {
+    const sizeNum = Number(amount);
+    // TRD-001: fire insufficient-balance callback BEFORE submit when known.
+    if (
+      side === "buy" &&
+      typeof mockBalance === "number" &&
+      Number.isFinite(sizeNum) &&
+      sizeNum > mockBalance
+    ) {
+      onInsufficientBalance?.(sizeNum, mockBalance, "USDC");
+      return;
+    }
     // STUB Sprint-0: real swap path lands in Sprint-1.
     console.info("[StockCardSpot] trade intent", {
       affiliateBuilderCode,
@@ -98,7 +113,15 @@ export function StockCardSpot({
       size: amount,
     });
     onTradeIntent?.({ mode: "spot", side, symbol, size: amount });
-  }, [affiliateBuilderCode, side, symbol, amount, onTradeIntent]);
+  }, [
+    affiliateBuilderCode,
+    side,
+    symbol,
+    amount,
+    mockBalance,
+    onTradeIntent,
+    onInsufficientBalance,
+  ]);
 
   // Sprint-0: forced status drives story-only states (geoblock, disconnect).
   if (forcedStatus === "geoblocked") {

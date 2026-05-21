@@ -2,15 +2,19 @@
  * <StockCard /> — root dispatcher.
  *
  * Selects the correct sub-variant by `mode`:
- *   - mini → StockCardMini
- *   - spot → StockCardSpot
- *   - perp / combo / terminal → Sprint-1+ stubs (renders placeholder)
+ *   - mini    → StockCardMini
+ *   - spot    → StockCardSpot
+ *   - perp    → StockCardPerp     (Sprint-1)
+ *   - combo   → StockCardCombo    (Sprint-1)
+ *   - terminal → placeholder      (Sprint-2)
  */
 
 import * as React from "react";
 import { Card, CardBody } from "@heroui/react";
 import { StockCardMini } from "./StockCardMini";
 import { StockCardSpot } from "./StockCardSpot";
+import { StockCardPerp } from "./StockCardPerp";
+import { StockCardCombo } from "./StockCardCombo";
 import type { StockCardProps } from "../../types/StockCard.types";
 
 void React;
@@ -22,7 +26,9 @@ export function StockCard(props: StockCardProps) {
     case "spot":
       return <StockCardSpot {...props} />;
     case "perp":
+      return <StockCardPerp {...props} />;
     case "combo":
+      return <StockCardCombo {...props} />;
     case "terminal":
     default:
       return (
@@ -33,12 +39,7 @@ export function StockCard(props: StockCardProps) {
         >
           <CardBody>
             <p className="text-sm font-medium">
-              {props.mode === "perp"
-                ? "Perp"
-                : props.mode === "combo"
-                  ? "Spot/Perp Combo"
-                  : "Terminal"}{" "}
-              variant arrives in Sprint 1+.
+              Terminal variant arrives in Sprint 2.
             </p>
             <p className="text-xs text-default-500">
               Symbol: {props.symbol}
@@ -51,3 +52,5 @@ export function StockCard(props: StockCardProps) {
 
 export { StockCardMini } from "./StockCardMini";
 export { StockCardSpot } from "./StockCardSpot";
+export { StockCardPerp } from "./StockCardPerp";
+export { StockCardCombo } from "./StockCardCombo";
