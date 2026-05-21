@@ -46,6 +46,7 @@
     "@liberfi/ui-dex": "workspace:*",
     "@liberfi/ui-launchpad": "workspace:*",
     "@liberfi/ui-redpacket": "workspace:*",
+    "@liberfi/ui-stocks": "workspace:*",
     "@nktkas/hyperliquid": "^0.32.2",
     "@paulmillr/qr": "^0.2.1",
     "@privy-io/react-auth": "^3.16.0",

@@ -20,6 +20,16 @@ import {
 import { capitalize, chainSlug, getNativeToken, txExplorerUrl } from "@liberfi.io/utils";
 import { useSwitchEvmWalletsToChain } from "@liberfi.io/wallet-connector";
 import { CombinedPulseList } from "./CombinedPulseList";
+import { StocksGridPage } from "../page/stocks/StocksGridPage";
+
+/**
+ * Sprint-2 KR1: gate the new <StocksGridPage /> behind
+ * NEXT_PUBLIC_LIBERFI_STOCKS_BETA. When unset/false, the existing
+ * <StockTokenListWidget> (with <StocksComingSoon /> empty state)
+ * keeps rendering untouched.
+ */
+const STOCKS_BETA_ENABLED =
+  process.env.NEXT_PUBLIC_LIBERFI_STOCKS_BETA === "true";
 import { useAsyncModal } from "@liberfi.io/ui-scaffold";
 import {
   AmountPresetInputWidget,
@@ -194,6 +204,9 @@ export function CombinedTokenList() {
           />
         );
       case "stocks":
+        if (STOCKS_BETA_ENABLED) {
+          return <StocksGridPage />;
+        }
         return (
           <StockTokenListWidget
             {...commonProps}
