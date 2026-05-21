@@ -814,7 +814,10 @@ export default {
       }
     },
     "layout": {
-      "totalBalanceWithSymbol": "{{symbol}} total balance:"
+      "totalBalanceWithSymbol": "{{symbol}} total balance:",
+      "aiAgentOpen": "Open AI agent",
+      "aiAgentClose": "Close AI agent",
+      "aiAgentTitle": "AI Copilot"
     },
     "portfolio": {
       "title": "Portfolio",

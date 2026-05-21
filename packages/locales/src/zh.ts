@@ -814,7 +814,10 @@ export default {
       }
     },
     "layout": {
-      "totalBalanceWithSymbol": "{{symbol}} 總餘額："
+      "totalBalanceWithSymbol": "{{symbol}} 總餘額：",
+      "aiAgentOpen": "開啟 AI 助手",
+      "aiAgentClose": "關閉 AI 助手",
+      "aiAgentTitle": "AI 助手"
     },
     "portfolio": {
       "title": "持倉",

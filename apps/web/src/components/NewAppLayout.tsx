@@ -610,6 +610,7 @@ function PageShell({ children }: PropsWithChildren) {
           ]}
         >
           {children}
+          <MobileAIAgentLauncher />
         </DraggablePanelProvider>
       </Scaffold>
     </PredictWalletProvider>
@@ -1550,4 +1551,137 @@ function formatHlUsdc(value: string | number): string {
   if (n === 0) return "0";
   if (n < 0.01) return n.toFixed(6);
   return n.toFixed(2);
+}
+
+// ---------------------------------------------------------------------------
+// MobileAIAgentLauncher — centered, raised circular FAB punched into the
+// mobile tab bar (sm and below) that opens the AI Copilot as a bottom sheet.
+//
+// Why this lives at the layout level instead of inside ScaffoldFooter:
+//   - ScaffoldFooter ships from @liberfi.io/ui-scaffold; we can't add a 5th
+//     "tab" slot without a package change. A fixed overlay positioned over
+//     the footer area achieves the same visual outcome and stays self-
+//     contained.
+//   - Desktop already has a draggable AI copilot panel via the bottom
+//     toolbar, so we hide this overlay on sm+ to avoid duplication.
+// ---------------------------------------------------------------------------
+function MobileAIAgentLauncher() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+
+  // Close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <>
+      {/* Centered floating button — mobile only. The footer is ~56px tall
+          (Scaffold default); the FAB sits with its center on the footer's
+          top edge so half of the button visually "punches through". */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={t("extend.layout.aiAgentOpen")}
+        className={cn(
+          "sm:hidden fixed left-1/2 -translate-x-1/2",
+          "bottom-[44px] z-[60]",
+          "h-14 w-14 rounded-full",
+          "flex items-center justify-center",
+          "bg-[#C7FF2E] text-black",
+          "shadow-[0_8px_28px_-6px_rgba(199,255,46,0.55),0_0_0_4px_rgba(10,10,11,1)]",
+          "active:scale-95 transition-transform duration-150 cursor-pointer",
+        )}
+      >
+        <AISparkIcon />
+      </button>
+
+      {/* Bottom sheet */}
+      {open && (
+        <div className="sm:hidden fixed inset-0 z-[70]">
+          {/* Backdrop */}
+          <button
+            type="button"
+            aria-label={t("extend.layout.aiAgentClose")}
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-[fadeIn_180ms_ease-out]"
+          />
+          <style>{`
+            @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+            @keyframes sheetUp { from { transform: translateY(100%) } to { transform: translateY(0) } }
+          `}</style>
+          {/* Sheet */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("extend.layout.aiAgentTitle")}
+            className="absolute inset-x-0 bottom-0 flex flex-col"
+            style={{
+              height: "85vh",
+              background: "#0a0a0b",
+              borderTop: "1px solid rgba(39,39,42,1)",
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              boxShadow: "0 -20px 60px -20px rgba(0,0,0,0.7)",
+              animation: "sheetUp 240ms cubic-bezier(0.32, 0.72, 0, 1)",
+            }}
+          >
+            {/* Drag handle + header */}
+            <div className="shrink-0 pt-2.5 pb-3 px-4">
+              <div className="mx-auto h-1 w-10 rounded-full bg-zinc-700" />
+              <div className="mt-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7FF2E]/15">
+                    <AISparkIcon size={14} color="#C7FF2E" />
+                  </div>
+                  <span className="text-sm font-semibold text-white">
+                    {t("extend.layout.aiAgentTitle")}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label={t("extend.layout.aiAgentClose")}
+                  className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition-colors cursor-pointer"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            {/* Copilot body */}
+            <div className="flex-1 min-h-0 overflow-hidden">
+              <BottomAICopilot />
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function AISparkIcon({ size = 22, color = "currentColor" }: { size?: number; color?: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z" fill={color} fillOpacity="0.25" />
+      <path d="M19 14l.9 2.3L22 17.2l-2.1.9L19 20.5l-.9-2.4L16 17.2l2.1-.9z" fill={color} fillOpacity="0.4" />
+    </svg>
+  );
 }
