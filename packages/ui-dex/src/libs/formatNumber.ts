@@ -498,6 +498,47 @@ export function formatShortNumber(value: BigNumber.Value, precision: boolean = t
 }
 
 /**
+ * Strict compact USD formatter for marketcap / liquidity / volume.
+ * Guarantees consistent B-scale rendering so 1_230_000_000 always prints
+ * as "$1.23B" rather than collapsing to "$1B" or expanding to "$1,230M".
+ *
+ *   < 1,000           → "$X,XXX"        (2 dp)
+ *   1,000 – 999,999   → "$X.XK"         (1 dp)
+ *   1M – 999M         → "$X.XM"         (1 dp)
+ *   ≥ 1B              → "$X.XXB"        (2 dp)
+ *
+ * Negative numbers carry the leading minus; null/undefined → "-".
+ */
+export function formatCompactCurrency(
+  value: BigNumber.Value | null | undefined,
+): string {
+  if (value === null || value === undefined) return "-";
+  const num = new BigNumber(value);
+  if (!num.isFinite()) return "-";
+
+  const abs = num.abs();
+  const sign = num.isNegative() ? "-" : "";
+
+  // Sub-thousand: locale-grouped 2dp.
+  if (abs.lt(1e3)) {
+    return `${sign}$${abs.toFormat(2)}`;
+  }
+
+  // Billion+ band needs 2dp to preserve precision at $1.23B vs $1.24B.
+  if (abs.gte(1e9)) {
+    return `${sign}$${abs.div(1e9).toFormat(2)}B`;
+  }
+
+  // Million band: 1dp.
+  if (abs.gte(1e6)) {
+    return `${sign}$${abs.div(1e6).toFormat(1)}M`;
+  }
+
+  // Thousand band: 1dp.
+  return `${sign}$${abs.div(1e3).toFormat(1)}K`;
+}
+
+/**
  * 计算小数精度
  * @param value 数值
  * @param options 精度选项
