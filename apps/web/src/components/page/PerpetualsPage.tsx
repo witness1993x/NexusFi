@@ -121,6 +121,27 @@ export function PerpetualsPage() {
     }, [openHlUsdcDeposit]),
   );
 
+  // TODO(PERP-P0-3): three-state submit label
+  //
+  // The SDK's `PlaceOrderFormWidget` currently renders an "Add More
+  // Funds" CTA in all unfundable states — including the signed-out
+  // state, where the correct copy is "Connect Wallet", and the
+  // signed-in / zero-balance state, where it should read "Deposit
+  // USDC". The widget doesn't expose a `submitLabel` /
+  // `addFundsLabel` / `submitText` prop today, so we can't override
+  // the copy from the host page without forking the SDK.
+  //
+  // Three-state contract we want once the prop lands upstream:
+  //   submitLabel={
+  //     !isAuthenticated  ? "Connect Wallet"
+  //     : !hasBalance     ? "Deposit USDC"
+  //                       : `${activeSide} ${symbol}`
+  //   }
+  //
+  // Until then this stays a known-bad string. Tracked in
+  // reports/modules/02-PERPS.md (PERP-P0-3) and needs an upstream PR
+  // against @liberfi.io/ui-perpetuals → PlaceOrderFormWidget.
+
   // Sign + relay the Hyperliquid `updateLeverage` action when the user
   // confirms a new leverage value in the form's modal. The hook returns
   // a stable promise-returning callback so the SDK widget can drive its
