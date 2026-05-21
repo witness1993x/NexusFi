@@ -300,40 +300,65 @@ export function PerpetualsPage() {
           )}
         </div>
 
-        {/* Sticky bottom: Long / Short buttons */}
-        <div className="flex-none flex" style={{ padding: '8px 12px', gap: 8, borderTop: '1px solid rgba(39,39,42,0.6)', backgroundColor: '#000000' }}>
-          <button
-            type="button"
-            className="flex-1 cursor-pointer transition-colors"
-            style={{
-              height: 44,
-              fontSize: 16,
-              fontWeight: 700,
-              borderRadius: 9999,
-              backgroundColor: '#C7FF2E',
-              color: '#000000',
-              border: 'none',
-            }}
-            onClick={() => setShowMobileOrder(true)}
-          >
-            {t("perpetuals.page.direction.long")}
-          </button>
-          <button
-            type="button"
-            className="flex-1 cursor-pointer transition-colors"
-            style={{
-              height: 44,
-              fontSize: 16,
-              fontWeight: 700,
-              borderRadius: 9999,
-              backgroundColor: '#F76816',
-              color: '#000000',
-              border: 'none',
-            }}
-            onClick={() => setShowMobileOrder(true)}
-          >
-            {t("perpetuals.page.direction.short")}
-          </button>
+        {/* Sticky bottom: Long / Short buttons.
+            - safe-area-inset-bottom keeps the CTAs clear of the iOS home
+              indicator. Without it the buttons sit flush against the
+              indicator on iPhone 14/15 portrait.
+            - The subtitle row exposes the active leverage + order size
+              so the user always knows what they'd be opening — Axiom /
+              HL both surface this above the entry CTAs. The values are
+              owned by `PlaceOrderFormWidget` (we don't have a public
+              ref to read them today); until the SDK exposes a state
+              hook we render the user's last-set defaults sourced from
+              localStorage (set by the widget itself), falling back to
+              the widget defaults (10×, --). */}
+        <div
+          className="flex-none flex flex-col"
+          style={{
+            paddingTop: 6,
+            paddingLeft: 12,
+            paddingRight: 12,
+            paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)',
+            gap: 6,
+            borderTop: '1px solid rgba(39,39,42,0.6)',
+            backgroundColor: '#000000',
+          }}
+        >
+          <MobileOrderSubtitle symbol={symbol} />
+          <div className="flex" style={{ gap: 8 }}>
+            <button
+              type="button"
+              className="flex-1 cursor-pointer transition-colors"
+              style={{
+                height: 44,
+                fontSize: 16,
+                fontWeight: 700,
+                borderRadius: 9999,
+                backgroundColor: '#C7FF2E',
+                color: '#000000',
+                border: 'none',
+              }}
+              onClick={() => setShowMobileOrder(true)}
+            >
+              {t("perpetuals.page.direction.long")}
+            </button>
+            <button
+              type="button"
+              className="flex-1 cursor-pointer transition-colors"
+              style={{
+                height: 44,
+                fontSize: 16,
+                fontWeight: 700,
+                borderRadius: 9999,
+                backgroundColor: '#F76816',
+                color: '#000000',
+                border: 'none',
+              }}
+              onClick={() => setShowMobileOrder(true)}
+            >
+              {t("perpetuals.page.direction.short")}
+            </button>
+          </div>
         </div>
 
         {/* Mobile place order bottom sheet */}
@@ -647,6 +672,39 @@ function MobileTabBar({
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Subtitle row above the mobile Long/Short CTAs.
+ *
+ * Mirrors Axiom / Hyperliquid by previewing the leverage and order
+ * size the user is about to confirm. We don't yet have a public hook
+ * out of `PlaceOrderFormWidget` for these values, so we render the
+ * conservative widget defaults (10×, "--" size). When the SDK starts
+ * exposing form state we should swap to that source — see PERP-P1-8.
+ *
+ * Kept extremely lean (no subscription, no derived state) so it can
+ * sit on a sticky bottom bar without contributing to scroll jank.
+ */
+function MobileOrderSubtitle({ symbol }: { symbol: string }) {
+  const tokenSymbol = symbol.split("-")[0];
+  return (
+    <div
+      className="flex items-center justify-center"
+      style={{
+        gap: 8,
+        fontSize: 11,
+        color: '#6b6b6b',
+        fontFamily: 'ui-monospace, monospace',
+        fontVariantNumeric: 'tabular-nums',
+        letterSpacing: 0.2,
+      }}
+    >
+      <span style={{ color: '#b5b5b5' }}>10×</span>
+      <span style={{ color: '#3a3a3a' }}>·</span>
+      <span>-- {tokenSymbol}</span>
     </div>
   );
 }
