@@ -48,6 +48,15 @@
     --aw-accent-secondary: #8ba84e;
     --aw-accent-secondary-hover: #9bb85e;
     --aw-accent-text: #0b0d0f;
+    /*
+     * Semantic tokens — decouple meaning from brand.
+     * --aw-accent (lime) is reserved for brand CTAs / brand affordances ONLY.
+     * Use --semantic-up / --semantic-down for price deltas, Long/Short, Buy/Sell.
+     * Use --text-muted-time for low-emphasis timestamps ("just now", "2m ago").
+     */
+    --semantic-up: #4ade80;
+    --semantic-down: #f6465b;
+    --text-muted-time: var(--aw-text-tertiary);
     --aw-info: #3b82f6;
     --aw-info-bg: rgba(59, 130, 246, 0.1);
     --aw-warning: #f59e0b;
