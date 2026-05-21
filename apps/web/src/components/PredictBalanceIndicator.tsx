@@ -86,7 +86,7 @@ function BalanceBreakdownContent({
       <div style={{ borderTop: "1px solid rgba(39,39,42,1)" }} className="p-2">
         <div className="flex items-center justify-between gap-3 px-3 py-2">
           <span className="text-sm text-zinc-300 font-medium">Portfolio Total</span>
-          <span className="text-sm font-bold text-[#c7ff2e] tabular-nums">
+          <span className="text-sm font-bold text-[var(--aw-accent)] tabular-nums">
             {initialLoading ? "..." : `$${formatCents(portfolioTotalCents)}`}
           </span>
         </div>

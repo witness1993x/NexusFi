@@ -623,8 +623,8 @@ function PositionsPanel({
                       border: "none",
                       cursor: "pointer",
                       transition: "all 0.15s",
-                      background: isActive ? "rgba(199,255,46,0.08)" : "transparent",
-                      color: isActive ? "#c7ff2e" : "#a1a1aa",
+                      background: isActive ? "var(--brand-muted)" : "transparent",
+                      color: isActive ? "var(--aw-accent)" : "#a1a1aa",
                       borderRadius: 10,
                     }}
                     onMouseEnter={(e) => { if (!isActive) { e.currentTarget.style.background = "rgba(39,39,42,0.5)"; e.currentTarget.style.color = "#fff"; } }}

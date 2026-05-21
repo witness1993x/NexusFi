@@ -288,7 +288,7 @@ export function PredictAccountButton() {
       >
         <GradientAvatar seed={displayAddress} size={32} />
         <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-zinc-900 rounded-full flex items-center justify-center">
-          <div className="w-2 h-2 bg-[#c7ff2e] rounded-full animate-pulse" />
+          <div className="w-2 h-2 bg-[var(--aw-accent)] rounded-full animate-pulse" />
         </div>
       </div>
 

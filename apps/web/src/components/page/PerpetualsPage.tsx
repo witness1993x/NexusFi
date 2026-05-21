@@ -355,8 +355,11 @@ export function PerpetualsPage() {
                 fontSize: 16,
                 fontWeight: 700,
                 borderRadius: 9999,
-                backgroundColor: '#C7FF2E',
-                color: '#000000',
+                // Long CTA reuses the brand primary surface (matches desktop
+                // hsl(var(--heroui-primary))). Pointed at --aw-accent so a
+                // single re-theme moves both surfaces together.
+                backgroundColor: 'var(--aw-accent)',
+                color: 'var(--aw-accent-text)',
                 border: 'none',
               }}
               onClick={() => setShowMobileOrder(true)}
@@ -1002,7 +1005,7 @@ function TickerItem({
       <span style={{ color: '#d4d4d8', fontFamily: 'ui-monospace, monospace' }}>
         {markStr}
       </span>
-      <span style={{ color: isPositive ? '#C7FF2E' : '#F76816' }}>
+      <span style={{ color: isPositive ? 'var(--semantic-up)' : 'var(--semantic-down)' }}>
         {changeStr}
       </span>
     </button>
@@ -1097,8 +1100,8 @@ function ChartFallback({ onRetry }: { onRetry: () => void }) {
           padding: '6px 18px',
           fontSize: 12,
           fontWeight: 600,
-          color: '#000000',
-          backgroundColor: '#C7FF2E',
+          color: 'var(--aw-accent-text)',
+          backgroundColor: 'var(--aw-accent)',
           borderRadius: 4,
           border: 'none',
           letterSpacing: 0.4,
