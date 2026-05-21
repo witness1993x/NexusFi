@@ -71,6 +71,19 @@
     --aw-shadow-accent-lg: 0 0 12px rgba(200, 255, 61, 0.4);
     --aw-shadow-accent-xl: 0 0 12px rgba(200, 255, 61, 0.45);
   }
+
+  /*
+   * Tabular numerals — keep digit columns from dancing as prices update.
+   * Applied broadly to data surfaces; opt out per-component by overriding
+   * font-variant-numeric.
+   */
+  table,
+  .tabular,
+  .price,
+  .percent {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
 }
 
 @layer utilities {
