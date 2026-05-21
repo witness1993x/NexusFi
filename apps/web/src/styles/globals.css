@@ -57,6 +57,25 @@
     --semantic-up: #4ade80;
     --semantic-down: #f6465b;
     --text-muted-time: var(--aw-text-tertiary);
+    /*
+     * Long/Short/Bid/Ask/Yes/No aliases — keep them aliased to up/down so a
+     * single edit re-tints all positive/negative surfaces. Override here if
+     * Perps or Predict ever need a distinct hue.
+     */
+    --semantic-long: var(--semantic-up);
+    --semantic-short: var(--semantic-down);
+    --semantic-bid: var(--semantic-up);
+    --semantic-ask: var(--semantic-down);
+    --semantic-yes: var(--semantic-up);
+    --semantic-no: var(--semantic-down);
+    /*
+     * Brand chrome — soft lime tints for chip backgrounds, status dots, focus
+     * rings, and other decorative surfaces. Use --aw-accent only for the
+     * actual brand-load-bearing CTA / logo / primary affordance.
+     */
+    --brand-muted: rgba(199, 255, 46, 0.12);
+    --brand-muted-strong: rgba(199, 255, 46, 0.25);
+    --brand-muted-border: rgba(199, 255, 46, 0.25);
     --aw-info: #3b82f6;
     --aw-info-bg: rgba(59, 130, 246, 0.1);
     --aw-warning: #f59e0b;
