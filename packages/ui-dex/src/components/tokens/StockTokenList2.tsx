@@ -1,7 +1,7 @@
 import { useTokenListContext } from "./TokenListContext";
 import { ReactElement, useCallback, useEffect, useMemo, useState } from "react";
 import { ListError } from "../ListError";
-import { ListEmptyData } from "../ListEmptyData";
+import { StocksComingSoon } from "./StocksComingSoon";
 import { tokenSort, tokenFilters, AppRoute } from "../../libs";
 import { useAtomValue } from "jotai";
 import { useCurrentChain } from "@liberfi.io/ui-chain-select";
@@ -295,7 +295,7 @@ function StockTokenListContent({ height }: { height?: number }) {
             <Spinner color="primary" />
           </div>
         }
-        emptyContent={<ListEmptyData />}
+        emptyContent={<StocksComingSoon />}
       >
         {(token) => (
           <TableRow
