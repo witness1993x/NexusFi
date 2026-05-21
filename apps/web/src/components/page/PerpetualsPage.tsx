@@ -350,7 +350,12 @@ export function PerpetualsPage() {
                 fontSize: 16,
                 fontWeight: 700,
                 borderRadius: 9999,
-                backgroundColor: '#F76816',
+                // Use the Axiom semantic alias instead of a hardcoded hex
+                // so mobile Short tracks the same `--heroui-secondary`
+                // (brand orange) the desktop SDK widget renders. Keeps
+                // Axiom's design intent (Long=primary, Short=secondary)
+                // and removes the hex drift between mobile and desktop.
+                backgroundColor: 'hsl(var(--heroui-secondary))',
                 color: '#000000',
                 border: 'none',
               }}
