@@ -804,7 +804,7 @@ function PositionRow({ position }: { position: PredictPosition }) {
             <button
               type="button"
               onClick={handleRedeem}
-              className="cursor-pointer rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-2 text-sm font-medium text-green-400 transition-all hover:border-green-500/50 hover:bg-green-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500/60"
+              className="cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--semantic-yes)_30%,transparent)] bg-[color-mix(in_srgb,var(--semantic-yes)_10%,transparent)] px-4 py-2 text-sm font-medium text-[var(--semantic-yes)] transition-all hover:border-[color-mix(in_srgb,var(--semantic-yes)_50%,transparent)] hover:bg-[color-mix(in_srgb,var(--semantic-yes)_20%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color-mix(in_srgb,var(--semantic-yes)_60%,transparent)]"
             >
               {t("predict.redeem.confirm")}
             </button>
@@ -812,7 +812,7 @@ function PositionRow({ position }: { position: PredictPosition }) {
             <button
               type="button"
               onClick={handleSell}
-              className="cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-400 transition-all hover:border-red-500/50 hover:bg-red-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500/60"
+              className="cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--semantic-no)_30%,transparent)] bg-[color-mix(in_srgb,var(--semantic-no)_10%,transparent)] px-4 py-2 text-sm font-medium text-[var(--semantic-no)] transition-all hover:border-[color-mix(in_srgb,var(--semantic-no)_50%,transparent)] hover:bg-[color-mix(in_srgb,var(--semantic-no)_20%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color-mix(in_srgb,var(--semantic-no)_60%,transparent)]"
             >
               {t("extend.portfolio.sell")}
             </button>
@@ -870,7 +870,7 @@ function PositionRow({ position }: { position: PredictPosition }) {
           <button
             type="button"
             onClick={handleRedeem}
-            className="shrink-0 cursor-pointer rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-1.5 text-xs font-medium text-green-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500/60"
+            className="shrink-0 cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--semantic-yes)_30%,transparent)] bg-[color-mix(in_srgb,var(--semantic-yes)_10%,transparent)] px-3 py-1.5 text-xs font-medium text-[var(--semantic-yes)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color-mix(in_srgb,var(--semantic-yes)_60%,transparent)]"
           >
             {t("predict.redeem.confirm")}
           </button>
@@ -878,7 +878,7 @@ function PositionRow({ position }: { position: PredictPosition }) {
           <button
             type="button"
             onClick={handleSell}
-            className="shrink-0 cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500/60"
+            className="shrink-0 cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--semantic-no)_30%,transparent)] bg-[color-mix(in_srgb,var(--semantic-no)_10%,transparent)] px-3 py-1.5 text-xs font-medium text-[var(--semantic-no)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color-mix(in_srgb,var(--semantic-no)_60%,transparent)]"
           >
             {t("extend.portfolio.sell")}
           </button>

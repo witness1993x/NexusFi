@@ -273,7 +273,7 @@ function EventPositionsPanel({
                   <button
                     type="button"
                     onClick={() => handleRedeem(pos)}
-                    className="cursor-pointer rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-2 text-sm font-medium text-green-400 transition-all hover:border-green-500/50 hover:bg-green-500/20"
+                    className="cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--semantic-yes)_30%,transparent)] bg-[color-mix(in_srgb,var(--semantic-yes)_10%,transparent)] px-4 py-2 text-sm font-medium text-[var(--semantic-yes)] transition-all hover:border-[color-mix(in_srgb,var(--semantic-yes)_50%,transparent)] hover:bg-[color-mix(in_srgb,var(--semantic-yes)_20%,transparent)]"
                   >
                     {t("predict.redeem.confirm")}
                   </button>
@@ -281,7 +281,7 @@ function EventPositionsPanel({
                   <button
                     type="button"
                     onClick={() => handleSell(pos)}
-                    className="cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-400 transition-all hover:border-red-500/50 hover:bg-red-500/20"
+                    className="cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--semantic-no)_30%,transparent)] bg-[color-mix(in_srgb,var(--semantic-no)_10%,transparent)] px-4 py-2 text-sm font-medium text-[var(--semantic-no)] transition-all hover:border-[color-mix(in_srgb,var(--semantic-no)_50%,transparent)] hover:bg-[color-mix(in_srgb,var(--semantic-no)_20%,transparent)]"
                   >
                     {t("extend.portfolio.sell")}
                   </button>
