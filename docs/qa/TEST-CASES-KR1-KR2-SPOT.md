@@ -352,3 +352,36 @@
 
 **用例总数：Web 70 + RN 56 + 跨端 10 + 性能/回归 9 = 145 条**
 **执行预算（首轮全跑）：约 3.5 人天**
+
+---
+
+## 7. Sprint-2 增补：Web Stocks Grid（Beta 预览）
+
+> 仅在 `NEXT_PUBLIC_LIBERFI_STOCKS_BETA=true` 时启用；flag 关闭即回退 Sprint-1 `<StocksComingSoon />`。
+> 覆盖 `apps/web/src/components/page/stocks/StocksGridPage.tsx` + `<StockCardMini/Spot/Perp/Combo />` 集成。
+
+### 1.10 Stocks Beta — Grid + Modal
+
+| 用例 ID | 标题 | 步骤 | 预期 |
+|---|---|---|---|
+| TC-W-STOCKS-01 | Flag OFF 不影响存量 | `NEXT_PUBLIC_LIBERFI_STOCKS_BETA` 未设置 → 进入 Discover → 切到 Stocks tab | 渲染原 `<StockTokenListWidget>` 与 `<StocksComingSoon />` empty state，无新组件 |
+| TC-W-STOCKS-02 | Flag ON 展示 Beta 网格 | 设置 `NEXT_PUBLIC_LIBERFI_STOCKS_BETA=true` → reload → 切到 Stocks tab | 顶部出现 "Stocks (Beta)" 标题 + 风险横幅；3 列网格渲染 AAPL / TSLA / NVDA / MSFT / GOOG / META 的 Mini 卡 |
+| TC-W-STOCKS-03 | 点击 Mini 卡打开 Combo 模态 | 任意点击一张 Mini 卡 | Modal 打开，标题为 ticker；默认 Spot tab，可切到 Perp |
+| TC-W-STOCKS-04 | Combo URL sync 关闭于 Modal | 在 Modal 内切换 Spot/Perp | URL search param 不变（`syncToUrl=false`），关闭 Modal 后 URL 干净 |
+| TC-W-STOCKS-05 | Perp tab 显示授权门控 | Modal 内切到 Perp | `isConnected=false` 显示 Connect Wallet CTA；mock 连接后显示 Approve Agent / Approve Builder Fee 两按钮，点击后切换到下单 CTA |
+
+### 2.11 RN Stocks Beta（Stub — Sprint-3 排期）
+
+| 用例 ID | 标题 | 触发 | 预期 |
+|---|---|---|---|
+| TC-R-STOCKS-01 | RN Stocks tab Beta flag 占位 | RN 应用启动 → Discover → Stocks tab | Sprint-2 阶段仍渲染 Coming Soon；RN 网格 deferred 到 Sprint-3 |
+| TC-R-STOCKS-02 | RN `<StockCardMini />` 移植冒烟 | Storybook RN 端启动（Sprint-3） | Mini 卡能在 RN 渲染 ticker + 价格 + 24h 涨跌 |
+| TC-R-STOCKS-03 | RN Combo Modal 适配 sheet | Sprint-3 RN 卡片点击 | Modal 在 RN 端落地成 BottomSheet，Spot/Perp tab 内嵌 |
+
+### 阻塞与延后
+
+- Provider 真实实现（Jupiter spot / Hyperliquid perp）超出本 Sprint，全部 mock。
+- Geoblock 仅前端 force-state，**服务端 GeoIP 拦截留给 Sprint-3 合规 KR**。
+- `approveAgent` / `approveBuilderFee` 仅本地 setState，无链上签名。
+- StockCardTerminal（三栏 Pro 模式）与 StockListGrid 虚拟滚动版本留给 Sprint-3。
+
