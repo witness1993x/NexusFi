@@ -21,6 +21,7 @@ import { useTokenQuery } from "@liberfi.io/react";
 import { BottomDataPanel } from "./BottomDataPanel";
 import { AxiomTradeMobilePage } from "./AxiomTradeMobilePage";
 import { SidebarVolumeStats } from "./SidebarVolumeStats";
+import { TokenDetailBreadcrumb } from "./TokenDetailBreadcrumb";
 import { TokenDetailHeader } from "./TokenDetailHeader";
 import { TradingPanel } from "./TradingPanel";
 
@@ -80,6 +81,7 @@ function AxiomTradeDesktopPage({ chain, address }: AxiomTradePageProps) {
       <div className="flex min-h-0 flex-1">
         {/* Left column */}
         <div ref={containerRef} className="flex min-w-0 flex-1 flex-col">
+          <TokenDetailBreadcrumb chain={chain} address={address} />
           <TokenDetailHeader chain={chain} address={address} />
 
           {/* TradingView occupies the remaining vertical space */}

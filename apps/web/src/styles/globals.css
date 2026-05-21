@@ -48,6 +48,15 @@
     --aw-accent-secondary: #8ba84e;
     --aw-accent-secondary-hover: #9bb85e;
     --aw-accent-text: #0b0d0f;
+    /*
+     * Semantic tokens — decouple meaning from brand.
+     * --aw-accent (lime) is reserved for brand CTAs / brand affordances ONLY.
+     * Use --semantic-up / --semantic-down for price deltas, Long/Short, Buy/Sell.
+     * Use --text-muted-time for low-emphasis timestamps ("just now", "2m ago").
+     */
+    --semantic-up: #4ade80;
+    --semantic-down: #f6465b;
+    --text-muted-time: var(--aw-text-tertiary);
     --aw-info: #3b82f6;
     --aw-info-bg: rgba(59, 130, 246, 0.1);
     --aw-warning: #f59e0b;
@@ -61,6 +70,19 @@
     --aw-shadow-accent-md: 0 0 12px rgba(200, 255, 61, 0.35);
     --aw-shadow-accent-lg: 0 0 12px rgba(200, 255, 61, 0.4);
     --aw-shadow-accent-xl: 0 0 12px rgba(200, 255, 61, 0.45);
+  }
+
+  /*
+   * Tabular numerals — keep digit columns from dancing as prices update.
+   * Applied broadly to data surfaces; opt out per-component by overriding
+   * font-variant-numeric.
+   */
+  table,
+  .tabular,
+  .price,
+  .percent {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
   }
 }
 

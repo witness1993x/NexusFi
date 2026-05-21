@@ -656,9 +656,9 @@ export default {
     },
     "predict": {
       "subnav": {
-        "markets": "市場",
-        "matches": "跨平台匹配",
-        "portfolio": "持倉"
+        "markets": "事件",
+        "matches": "賽事",
+        "portfolio": "我的預測"
       },
       "account": {
         "totalBalance": "USDC 總餘額"

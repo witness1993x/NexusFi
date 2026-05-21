@@ -80,14 +80,19 @@ export function BuyAmountQuickInputs({ onChange }: BuyAmountQuickInputsProps) {
                 }}
               />
             ) : (
-              // quick inputs
+              // quick inputs — render as "<amount> SOL" so the chip
+              // communicates the unit instead of a bare numeral.
+              // TODO(trade): swap "SOL" for the active chain's native
+              // symbol once a chainNativeSymbol(chain) helper exists.
               <Button
-                className="min-w-0 w-full min-h-0 h-full p-0 bg-transparent text-xs"
+                className="min-w-0 w-full min-h-0 h-full p-0 bg-transparent text-xs tabular"
                 size="sm"
                 disableRipple
                 onPress={() => customAmounts[index] && onChange?.(customAmounts[index])}
               >
-                {customAmounts[index] ?? ""}
+                {customAmounts[index] != null
+                  ? `${customAmounts[index]} SOL`
+                  : ""}
               </Button>
             )}
           </div>

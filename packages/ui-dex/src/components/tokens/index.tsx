@@ -22,3 +22,4 @@ export * from "./ViewListTokenListSkeleton";
 export * from "./StockTokenListWrapper";
 export * from "./StockTokenListHeaders";
 export * from "./StockTokenList";
+export * from "./StocksComingSoon";

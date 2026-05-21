@@ -656,9 +656,9 @@ export default {
     },
     "predict": {
       "subnav": {
-        "markets": "Markets",
-        "matches": "Matches",
-        "portfolio": "Portfolio"
+        "markets": "Events",
+        "matches": "Live",
+        "portfolio": "My Predictions"
       },
       "account": {
         "totalBalance": "Total USDC"
