@@ -21,6 +21,7 @@ import {
 import { tokenInfoAtom, tokenLatestPriceAtom, tradeSellPresetAtom, useQuotePrice } from "../../../states";
 import { useSwap, useTradeSellSettings } from "../../../hooks";
 import { defaultTradePresetValues } from "../../../types";
+import { TradeSettingsSubtitle } from "../settings/SlippageSettingsPopover";
 import { SellAmountInput } from "./SellAmountInput";
 import { SellTokenAmount } from "./SellTokenAmount";
 import { SellTokenBalance } from "./SellTokenBalance";
@@ -176,6 +177,7 @@ export function MarketSellForm() {
       <SellAmountInput value={amount} onChange={setAmount} className="mt-2" />
       <SellTokenBalance className="mt-2" />
       <SellPreset className="mt-4" />
+      <TradeSettingsSubtitle className="mt-2" />
       <Button
         fullWidth
         size="sm"

@@ -14,6 +14,7 @@ import {
 import { tokenAddressAtom, tradeBuyPresetAtom, useQuotePrice } from "../../../states";
 import { useSwap, useTradeBuySettings } from "../../../hooks";
 import { defaultTradePresetValues } from "../../../types";
+import { TradeSettingsSubtitle } from "../settings/SlippageSettingsPopover";
 import { BuyAmountInput } from "./BuyAmountInput";
 import { BuyPreset } from "./BuyPreset";
 import { BuyTokenBalance } from "./BuyTokenBalance";
@@ -144,6 +145,7 @@ export function MarketBuyForm() {
       <BuyAmountInput value={amount} onChange={setAmount} className="mt-2" />
       <BuyTokenAmount amount={amount} className="mt-2" />
       <BuyPreset className="mt-4" />
+      <TradeSettingsSubtitle className="mt-2" />
       <Button
         fullWidth
         size="sm"

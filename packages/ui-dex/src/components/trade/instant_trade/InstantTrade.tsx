@@ -3,6 +3,7 @@ import { clsx } from "clsx";
 import { Tab, Tabs } from "@heroui/react";
 import { useTranslation } from "@liberfi/ui-base";
 import { SwitchWallet } from "../../wallet/SwitchWallet";
+import { SlippageSettingsPopover } from "../settings/SlippageSettingsPopover";
 import { SwitchPreset } from "./SwitchPreset";
 import { MarketBuyForm } from "./MarketBuyForm";
 import { MarketSellForm } from "./MarketSellForm";
@@ -72,8 +73,12 @@ export function InstantTrade({ className }: InstantTradeProps) {
           <Tab key="advanced" title={t("extend.trade.advanced")} /> */}
         </Tabs>
 
-        {/* multi wallets switch */}
-        <SwitchWallet />
+        <div className="flex items-center gap-1">
+          {/* TOK-2 slippage / priority fee / MEV popover (gear) */}
+          <SlippageSettingsPopover />
+          {/* multi wallets switch */}
+          <SwitchWallet />
+        </div>
       </div>
 
       {/* trade form */}
