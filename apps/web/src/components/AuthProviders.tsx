@@ -41,13 +41,18 @@ export function AuthProviders({ children }: PropsWithChildren) {
           ],
           walletChainType: "ethereum-and-solana",
         },
+        // Order drives the rendering order in the Privy modal. Wallet is
+        // placed first because Liberfi is a self-custodial DEX — most users
+        // arrive with an existing wallet and shouldn't have to scroll past
+        // social logins to find it. Social methods follow in descending
+        // order of expected usage.
         loginMethods: [
+          "wallet",
           "email",
           "google",
           "twitter",
           "discord",
           "github",
-          "wallet",
         ],
         // Create embedded wallets for users who don't have a wallet
         embeddedWallets: {
