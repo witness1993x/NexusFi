@@ -75,6 +75,7 @@ export default {
       "save": "Save",
       "submit": "Submit",
       "signin": "Sign in",
+      "continueBrowsing": "Continue browsing",
       "unauthenticated": "Please sign in to connect your wallet",
       "show_more": "More",
       "show_less": "Less",

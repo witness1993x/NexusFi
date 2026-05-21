@@ -75,6 +75,7 @@ export default {
       "save": "儲存",
       "submit": "提交",
       "signin": "登入",
+      "continueBrowsing": "繼續瀏覽",
       "unauthenticated": "請登入以連接您的錢包",
       "show_more": "更多",
       "show_less": "更少",
