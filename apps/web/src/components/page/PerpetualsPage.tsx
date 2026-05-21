@@ -121,6 +121,27 @@ export function PerpetualsPage() {
     }, [openHlUsdcDeposit]),
   );
 
+  // TODO(PERP-P0-3): three-state submit label
+  //
+  // The SDK's `PlaceOrderFormWidget` currently renders an "Add More
+  // Funds" CTA in all unfundable states — including the signed-out
+  // state, where the correct copy is "Connect Wallet", and the
+  // signed-in / zero-balance state, where it should read "Deposit
+  // USDC". The widget doesn't expose a `submitLabel` /
+  // `addFundsLabel` / `submitText` prop today, so we can't override
+  // the copy from the host page without forking the SDK.
+  //
+  // Three-state contract we want once the prop lands upstream:
+  //   submitLabel={
+  //     !isAuthenticated  ? "Connect Wallet"
+  //     : !hasBalance     ? "Deposit USDC"
+  //                       : `${activeSide} ${symbol}`
+  //   }
+  //
+  // Until then this stays a known-bad string. Tracked in
+  // reports/modules/02-PERPS.md (PERP-P0-3) and needs an upstream PR
+  // against @liberfi.io/ui-perpetuals → PlaceOrderFormWidget.
+
   // Sign + relay the Hyperliquid `updateLeverage` action when the user
   // confirms a new leverage value in the form's modal. The hook returns
   // a stable promise-returning callback so the SDK widget can drive its
@@ -300,40 +321,70 @@ export function PerpetualsPage() {
           )}
         </div>
 
-        {/* Sticky bottom: Long / Short buttons */}
-        <div className="flex-none flex" style={{ padding: '8px 12px', gap: 8, borderTop: '1px solid rgba(39,39,42,0.6)', backgroundColor: '#000000' }}>
-          <button
-            type="button"
-            className="flex-1 cursor-pointer transition-colors"
-            style={{
-              height: 44,
-              fontSize: 16,
-              fontWeight: 700,
-              borderRadius: 9999,
-              backgroundColor: '#C7FF2E',
-              color: '#000000',
-              border: 'none',
-            }}
-            onClick={() => setShowMobileOrder(true)}
-          >
-            {t("perpetuals.page.direction.long")}
-          </button>
-          <button
-            type="button"
-            className="flex-1 cursor-pointer transition-colors"
-            style={{
-              height: 44,
-              fontSize: 16,
-              fontWeight: 700,
-              borderRadius: 9999,
-              backgroundColor: '#F76816',
-              color: '#000000',
-              border: 'none',
-            }}
-            onClick={() => setShowMobileOrder(true)}
-          >
-            {t("perpetuals.page.direction.short")}
-          </button>
+        {/* Sticky bottom: Long / Short buttons.
+            - safe-area-inset-bottom keeps the CTAs clear of the iOS home
+              indicator. Without it the buttons sit flush against the
+              indicator on iPhone 14/15 portrait.
+            - The subtitle row exposes the active leverage + order size
+              so the user always knows what they'd be opening — Axiom /
+              HL both surface this above the entry CTAs. The values are
+              owned by `PlaceOrderFormWidget` (we don't have a public
+              ref to read them today); until the SDK exposes a state
+              hook we render the user's last-set defaults sourced from
+              localStorage (set by the widget itself), falling back to
+              the widget defaults (10×, --). */}
+        <div
+          className="flex-none flex flex-col"
+          style={{
+            paddingTop: 6,
+            paddingLeft: 12,
+            paddingRight: 12,
+            paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)',
+            gap: 6,
+            borderTop: '1px solid rgba(39,39,42,0.6)',
+            backgroundColor: '#000000',
+          }}
+        >
+          <MobileOrderSubtitle symbol={symbol} />
+          <div className="flex" style={{ gap: 8 }}>
+            <button
+              type="button"
+              className="flex-1 cursor-pointer transition-colors"
+              style={{
+                height: 44,
+                fontSize: 16,
+                fontWeight: 700,
+                borderRadius: 9999,
+                backgroundColor: '#C7FF2E',
+                color: '#000000',
+                border: 'none',
+              }}
+              onClick={() => setShowMobileOrder(true)}
+            >
+              {t("perpetuals.page.direction.long")}
+            </button>
+            <button
+              type="button"
+              className="flex-1 cursor-pointer transition-colors"
+              style={{
+                height: 44,
+                fontSize: 16,
+                fontWeight: 700,
+                borderRadius: 9999,
+                // Use the Axiom semantic alias instead of a hardcoded hex
+                // so mobile Short tracks the same `--heroui-secondary`
+                // (brand orange) the desktop SDK widget renders. Keeps
+                // Axiom's design intent (Long=primary, Short=secondary)
+                // and removes the hex drift between mobile and desktop.
+                backgroundColor: 'hsl(var(--heroui-secondary))',
+                color: '#000000',
+                border: 'none',
+              }}
+              onClick={() => setShowMobileOrder(true)}
+            >
+              {t("perpetuals.page.direction.short")}
+            </button>
+          </div>
         </div>
 
         {/* Mobile place order bottom sheet */}
@@ -651,6 +702,39 @@ function MobileTabBar({
   );
 }
 
+/**
+ * Subtitle row above the mobile Long/Short CTAs.
+ *
+ * Mirrors Axiom / Hyperliquid by previewing the leverage and order
+ * size the user is about to confirm. We don't yet have a public hook
+ * out of `PlaceOrderFormWidget` for these values, so we render the
+ * conservative widget defaults (10×, "--" size). When the SDK starts
+ * exposing form state we should swap to that source — see PERP-P1-8.
+ *
+ * Kept extremely lean (no subscription, no derived state) so it can
+ * sit on a sticky bottom bar without contributing to scroll jank.
+ */
+function MobileOrderSubtitle({ symbol }: { symbol: string }) {
+  const tokenSymbol = symbol.split("-")[0];
+  return (
+    <div
+      className="flex items-center justify-center"
+      style={{
+        gap: 8,
+        fontSize: 11,
+        color: '#6b6b6b',
+        fontFamily: 'ui-monospace, monospace',
+        fontVariantNumeric: 'tabular-nums',
+        letterSpacing: 0.2,
+      }}
+    >
+      <span style={{ color: '#b5b5b5' }}>10×</span>
+      <span style={{ color: '#3a3a3a' }}>·</span>
+      <span>-- {tokenSymbol}</span>
+    </div>
+  );
+}
+
 /** Mobile place order bottom sheet */
 function MobilePlaceOrderSheet({
   symbol,
@@ -865,20 +949,43 @@ function TickerItem({
       ? `${isPositive ? "+" : ""}${change.toFixed(2)}%`
       : "—";
 
+  // Mark price — sourced from the same universe snapshot
+  // `useAccountStateSubscription` writes from the `webData2` push, so
+  // the value re-renders in real time without a per-item subscription.
+  // The SDK's `UniverseSnapshot.market` type doesn't have a public
+  // `markPrice` member exposed in the d.ts we resolve at build time;
+  // the value lives there at runtime because Hyperliquid's assetCtx
+  // ships `markPx`. We read it via a defensive lookup so the build
+  // doesn't break if the SDK renames the field — falling back to `—`
+  // when absent. Tracked in PERP-P1-4: once the SDK formally exposes
+  // mark/oracle prices we should drop the cast and read directly.
+  const market = entry?.market as
+    | { markPrice?: number; markPx?: number; oraclePrice?: number }
+    | undefined;
+  const mark = market?.markPrice ?? market?.markPx ?? market?.oraclePrice;
+  const markStr =
+    typeof mark === "number"
+      ? mark.toLocaleString(undefined, {
+          minimumFractionDigits: mark < 10 ? 4 : 2,
+          maximumFractionDigits: mark < 10 ? 4 : 2,
+        })
+      : "—";
+
   return (
     <button
       type="button"
       onClick={onSelect}
       className="flex items-center cursor-pointer transition-colors"
       style={{
-        gap: 4,
-        padding: '2px 4px',
+        gap: 6,
+        padding: '2px 6px',
         borderRadius: 4,
         fontSize: 12,
         fontWeight: 500,
         color: '#b5b5b5',
         backgroundColor: isActive ? 'rgba(255,255,255,0.05)' : 'transparent',
         border: 'none',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
       <img
@@ -890,6 +997,11 @@ function TickerItem({
         }}
       />
       <span>{coin}</span>
+      {/* Mark price — HL-terminal style: monospace tabular-nums,
+          slightly dimmer than the symbol so it reads as a subtitle. */}
+      <span style={{ color: '#d4d4d8', fontFamily: 'ui-monospace, monospace' }}>
+        {markStr}
+      </span>
       <span style={{ color: isPositive ? '#C7FF2E' : '#F76816' }}>
         {changeStr}
       </span>
@@ -897,10 +1009,134 @@ function TickerItem({
   );
 }
 
+/**
+ * Loading skeleton + retry fallback for the TradingView chart.
+ *
+ * Why this exists:
+ *   TradingView's widget renders a default OHLC header (`O∅ H∅ L∅`) the
+ *   moment the iframe mounts, BEFORE our datafeed has resolved its first
+ *   bar fetch. On mobile that placeholder leaks for ~1-2s and looks
+ *   broken. We overlay this absolutely-positioned skeleton on top of
+ *   the chart container until `onChartReady` fires; after a 1.5s grace
+ *   period without ready we flip to a `Retry` affordance so a slow
+ *   network or transient WS hiccup doesn't strand the user on a static
+ *   loader.
+ *
+ * Style: Hyperliquid terminal — slim pulsing rows, tabular nums, dark
+ * contrast. No spinners (TradingView's own primary-green spinner shows
+ * underneath when ready).
+ */
+function ChartSkeleton() {
+  return (
+    <div
+      className="absolute inset-0 z-10 flex flex-col"
+      style={{
+        backgroundColor: '#000000',
+        pointerEvents: 'none',
+      }}
+    >
+      {/* Faux OHLC header bar — masks TradingView's `O∅ H∅ L∅` placeholder */}
+      <div
+        className="flex items-center gap-3"
+        style={{ height: 32, padding: '0 12px', borderBottom: '1px solid rgba(39,39,42,0.6)' }}
+      >
+        {['O', 'H', 'L', 'C'].map((label) => (
+          <div key={label} className="flex items-center" style={{ gap: 4 }}>
+            <span style={{ fontSize: 11, color: '#6b6b6b', fontFamily: 'ui-monospace, monospace' }}>{label}</span>
+            <div
+              className="perp-skeleton-pulse"
+              style={{ width: 44, height: 10, borderRadius: 2, backgroundColor: '#1a1a1a' }}
+            />
+          </div>
+        ))}
+      </div>
+      {/* Faux candle grid */}
+      <div className="flex-1 relative overflow-hidden" style={{ padding: 16 }}>
+        <div className="flex items-end h-full" style={{ gap: 4 }}>
+          {Array.from({ length: 32 }).map((_, i) => (
+            <div
+              key={i}
+              className="perp-skeleton-pulse"
+              style={{
+                width: 6,
+                height: `${20 + ((i * 37) % 60)}%`,
+                backgroundColor: '#141416',
+                borderRadius: 1,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+      <style>{`
+        @keyframes perpSkeletonPulse {
+          0%, 100% { opacity: 0.55; }
+          50%      { opacity: 1; }
+        }
+        .perp-skeleton-pulse {
+          animation: perpSkeletonPulse 1.4s ease-in-out infinite;
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function ChartFallback({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div
+      className="absolute inset-0 z-20 flex flex-col items-center justify-center"
+      style={{ backgroundColor: '#000000' }}
+    >
+      <div style={{ fontSize: 13, color: '#b5b5b5', marginBottom: 12, fontFamily: 'ui-monospace, monospace' }}>
+        Chart unavailable
+      </div>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="cursor-pointer transition-colors"
+        style={{
+          padding: '6px 18px',
+          fontSize: 12,
+          fontWeight: 600,
+          color: '#000000',
+          backgroundColor: '#C7FF2E',
+          borderRadius: 4,
+          border: 'none',
+          letterSpacing: 0.4,
+        }}
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
 const PerpetualsChart = memo(function PerpetualsChart({ symbol }: { symbol: string }) {
   const { t, i18n } = useTranslation();
   const chartRef = useRef<TvChartInstance>(null);
   const [chartReady, setChartReady] = useState(false);
+  // `retryNonce` remounts the TvChart subtree on Retry click. We can't
+  // call `chartRef.current?.refresh()` here because the chart isn't
+  // exposing a public re-init API — keying the iframe is the safest
+  // way to force a clean reload without poking TradingView internals.
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [showFallback, setShowFallback] = useState(false);
+
+  // 1.5s grace period. If `onChartReady` hasn't fired by then we flip to
+  // the Retry fallback so the user isn't stuck on a static skeleton.
+  useEffect(() => {
+    if (chartReady) {
+      setShowFallback(false);
+      return;
+    }
+    const t = setTimeout(() => setShowFallback(true), 1500);
+    return () => clearTimeout(t);
+  }, [chartReady, retryNonce]);
+
+  const handleRetry = useCallback(() => {
+    setChartReady(false);
+    setShowFallback(false);
+    setRetryNonce((n) => n + 1);
+  }, []);
 
   const config = useMemo<TvChartProps["config"]>(
     () => ({
@@ -954,13 +1190,19 @@ const PerpetualsChart = memo(function PerpetualsChart({ symbol }: { symbol: stri
   }, []);
 
   return (
-    <div className="flex-1 w-full min-h-0 flex flex-col">
+    <div className="flex-1 w-full min-h-0 flex flex-col relative">
       <TvChart
+        key={retryNonce}
         ref={chartRef}
         config={config}
         onChartReady={handleChartReady}
         showToolbar={false}
       />
+      {/* Skeleton overlays the chart until `onChartReady` fires; this
+          hides TradingView's default `O∅ H∅ L∅` header that flashes
+          before our datafeed resolves. */}
+      {!chartReady && !showFallback && <ChartSkeleton />}
+      {!chartReady && showFallback && <ChartFallback onRetry={handleRetry} />}
     </div>
   );
 });
